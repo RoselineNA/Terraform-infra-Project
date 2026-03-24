@@ -11,5 +11,8 @@ output "eks_cluster_certificate_authority" {
 }
 
 output "node_group_names" {
-  value = [for ng in aws_eks_node_group.node_groups : ng.node_group_name]
+  value = [for ng in values(aws_eks_node_group.node_groups) : ng.node_group_name]
+}
+output "cluster_name" {
+  value = aws_eks_cluster.cluster.name
 }

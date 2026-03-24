@@ -115,3 +115,27 @@ resource "aws_iam_role_policy_attachment" "jumphost_ssm" {
   role       = aws_iam_role.jumphost.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
+resource "aws_iam_policy" "jumphost_eks_extended" {
+  name = "${var.project_name}-${var.environment}-eks-extended"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "eks:DescribeCluster",
+          "eks:ListClusters",
+          "eks:ListNodegroups",
+          "eks:DescribeNodegroup"
+        ]
+        Resource = "*"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "attach_extended" {
+  role       = aws_iam_role.jumphost.name
+  policy_arn = aws_iam_policy.jumphost_eks_extended.arn
+}

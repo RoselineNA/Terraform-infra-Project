@@ -56,22 +56,21 @@ resource "aws_subnet" "private" {
     
   }
 }
-
 resource "aws_eip" "nat" {
-  count  = length(var.public_cidrs)
   domain = "vpc"
-}
 
+  tags = {
+    Name = "${var.project_name}-${var.environment}-nat-eip"
+  }
+}
 resource "aws_nat_gateway" "nat" {
-  count         = length(var.public_cidrs)
-  allocation_id = aws_eip.nat[count.index].id
-  subnet_id     = aws_subnet.public[count.index].id
+  allocation_id = aws_eip.nat.id
+  subnet_id     = aws_subnet.public[0].id  # must be PUBLIC subnet
+
   depends_on = [aws_internet_gateway.igw]
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-nat-${count.index}"
-    Environment = var.environment
-    Project     = var.project_name
+    Name = "${var.project_name}-${var.environment}-nat"
   }
 }
 
@@ -109,14 +108,12 @@ resource "aws_route_table" "private" {
     Project     = var.project_name
   }
 }
-
 resource "aws_route" "private_nat_access" {
   count                  = length(var.private_cidrs)
   route_table_id         = aws_route_table.private[count.index].id
   destination_cidr_block = "0.0.0.0/0"
-  nat_gateway_id         = aws_nat_gateway.nat[count.index].id
+  nat_gateway_id         = aws_nat_gateway.nat.id
 }
-
 resource "aws_route_table_association" "private" {
   count          = length(var.private_cidrs)
   subnet_id      = aws_subnet.private[count.index].id

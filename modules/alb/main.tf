@@ -41,5 +41,6 @@ resource "aws_lb" "alb" {
     Name        = "${var.project_name}-${var.environment}-alb"
     Environment = var.environment
     Project     = var.project_name
+    "group-tag" = "finishline"
   }
 }

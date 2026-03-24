@@ -35,8 +35,19 @@ resource "aws_instance" "jumphost" {
   iam_instance_profile = var.iam_instance_profile 
   vpc_security_group_ids = [aws_security_group.jumphost_sg.id]
 
-  user_data_base64 = base64encode(file(var.user_data_file))
+  associate_public_ip_address = true
 
+  # ✅ FIXED: Use templatefile instead of file()
+  user_data_base64 = base64encode(templatefile(var.user_data_file, {
+    cluster_name = var.cluster_name
+    region       = var.aws_region
+  }))
+
+  # ✅ Optional but recommended
+  root_block_device {
+    volume_size = 20
+    volume_type = "gp3"
+  }
   tags = {
     Name        = "${var.project_name}-${var.environment}-jumphost"
     Environment = var.environment

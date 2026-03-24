@@ -39,3 +39,9 @@ variable "iam_instance_profile" {
   description = "IAM instance profile attached to the jumphost"
   type        = string
 }
+variable "cluster_name" {
+  type = string
+}
+variable "aws_region" {
+  type = string
+}

@@ -37,9 +37,31 @@ variable "allowed_cidrs" {
   default = []
 }
 
+variable "node_desired_size" {
+  type    = number
+  default = 2
+}
+
+variable "instance_types" {
+  type    = list(string)
+  default = ["t3.medium"]
+}
+variable "node_role_arn" {
+  description = "IAM Role ARN for EKS worker nodes"
+  type        = string
+}
+
+variable "jumphost_sg_id" {
+  description = "Security group ID of the jumphost"
+  type        = string
+}
+
+variable "vpc_cidr" {
+  type = string
+}
+
 variable "node_groups" {
   type = map(object({
-    node_role_arn  = string
     desired_size   = number
     min_size       = number
     max_size       = number
@@ -48,16 +70,8 @@ variable "node_groups" {
     capacity_type  = string
   }))
 }
-variable "node_role_arn" {
-  description = "IAM Role ARN for EKS worker nodes"
-  type        = string
-}
-variable "ssh_security_group" {
-  description = "Security group ID that allows SSH access to EKS worker nodes"
-  type        = string
-  
-}
-variable "jumphost_sg_id" {
-  description = "Security group ID of the jumphost"
+
+variable "jumphost_role_arn" {
+  description = "IAM role for jumphost access"
   type        = string
 }

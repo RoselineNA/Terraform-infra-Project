@@ -17,6 +17,6 @@ resource "aws_key_pair" "finishline_public_key" {
 
 resource "local_file" "finishline_private_key" {
   content         = tls_private_key.rsa_4096.private_key_pem
-  filename        = pathexpand("~/.ssh/${var.key_name}.pem")
+  filename = "${path.root}/keys/${var.key_name}.pem"
   file_permission = "0400"
 }
